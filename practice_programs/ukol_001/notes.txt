@@ -1,0 +1,49 @@
+proměnné
+    int first = 0;
+    string words = "a";
+
+
+Console.Clear();
+    vymaže vše, co bylo na konzoli
+
+words.ToLower()
+    převede vše na malá písmena
+
+Console.Write("bla");
+Console.Write("bla");
+    -> blabla
+
+Console.WriteLine("bla");
+Console.WriteLine("bla");
+    ->  bla
+    ->  bla
+
+while(!int.TryParse(Console.ReadLine(), out first))
+    {...}
+
+    while
+        smyčka - plní se příkazy dokud je splněná její podmínka
+
+    out first
+        uloží z konzole do proměnné first
+
+    Console.ReadLine()
+        přečte vstup z konzole
+
+    TryParse
+        pokusí se převést na danný datový TryParse
+        int.TryParse - převádí na int
+
+    ---> celé tohle přečte vstup z konzole, pokusí se to převést na int,
+        pokud je to převoditelné (vstup je zadaný správně) uloží do first daný int,
+        a pokračuje dál, pokud ne spustí se, while cyklus vnitřek a do first uloží 0
+
+Console.WriteLine($"První číslo: {first}");
+    $ + {} doplní z proměnné hodnotu
+
+ again = Console.ReadLine() ?? "";
+    ??
+        null-coalescing operator = náhradní hodnota při null
+        hodnota ?? nahradni hodnota
+        -> pokud levá strana není null použije se
+        -> pokud je null použije se pravá strana
