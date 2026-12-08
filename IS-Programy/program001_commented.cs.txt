@@ -1,0 +1,92 @@
+// Odstraníme předchozí obsah konzole, aby výzvy začínaly na čisté obrazovce.
+Console.Clear();
+string again = "";
+// Prázdná odpověď umožní první průchod, protože zatím nebylo zadáno „a“.
+
+// Celý výpočet lze zopakovat bez restartu. Malá písmena sjednotí odpovědi „A“ a „a“.
+while(again.ToLower() != "a")
+{
+    // Nadpis označuje začátek každého nového průchodu.
+    Console.WriteLine("********************************");
+    Console.WriteLine("********** VYPIŠ ŘADY **********");
+    Console.WriteLine("********************************");
+
+    Console.Write("Zadejte první číslo řady (int): ");
+    int first;
+
+    Console.WriteLine();
+
+    // Začátek řady potřebujeme jako celé číslo v rozsahu int. Při chybě přečteme nový vstup.
+    while(!int.TryParse(Console.ReadLine(), out first))
+    {
+        Console.Write("Chybný vstup. Zadejte znovu celé číslo (int): ");
+    }
+
+
+    Console.Write("Zadejte poslední číslo řady (int): ");
+    int last;
+
+    Console.WriteLine();
+
+    // Horní mez ověřujeme stejně, aby ji bylo možné bezpečně porovnat s členy řady.
+    while(!int.TryParse(Console.ReadLine(), out last))
+    {
+        Console.Write("Chybný vstup. Zadejte znovu celé číslo (int): ");
+    }
+
+
+    Console.Write("Zadejte diferenci (kladné celé číslo): ");
+    int step;
+
+    Console.WriteLine();
+
+    // Kladný krok posouvá řadu nahoru. Nula by hodnotu neposouvala a záporný krok by ji snižoval.
+    while(!int.TryParse(Console.ReadLine(), out step) || step <= 0)
+    {
+        Console.Write("Chybný stup. Zadejte znovu celé kladné číslo: ");
+    }
+
+    Console.WriteLine();
+    Console.WriteLine("===============================================");
+
+    // Souhrn umožní zkontrolovat zadané hodnoty před výpisem.
+    Console.WriteLine($"První číslo: {first}");
+    Console.WriteLine($"Druhé číslo: {last}");
+    Console.WriteLine($"Diference: {step}");
+
+    Console.WriteLine("===============================================");
+    Console.WriteLine();
+
+    Console.WriteLine("Výpis číselné řady: ");
+
+    // Při kladném kroku musí být začátek nejvýše roven horní mezi. Rovnost dává jeden člen.
+    if(first<=last)
+    {
+        // Průběžná hodnota začíná prvním členem a při výpisu se mění nezávisle na vstupu.
+        int current = first;
+        // Horní mez zahrneme, jen když na ni řada zadaným krokem skutečně dosáhne.
+        while(current <= last)
+        {
+            // Vypíšeme nejprve aktuální člen, aby řada začala přesně hodnotou first.
+            Console.WriteLine(current);
+            // Přičtením kroku získáme další člen. U hranice rozsahu int může součet přetéct.
+            current += step;
+        }
+    }
+    // Pokud začátek leží nad horní mezí, vysvětlíme uživateli, proč se řada nevypíše.
+    else
+    {
+        Console.WriteLine("Řadu nelze vypsat.");
+        Console.WriteLine("První číslo je větší, než poslední.");
+        Console.WriteLine("Tento program umí vypsat pouze vzestupnou řadu.");
+    }
+
+    Console.WriteLine();
+    // Po výsledku nabídneme ukončení. Jiná odpověď vede k novému zadání parametrů.
+    Console.WriteLine("Pro ukončení programu stiskněte klávesu a. Následně stiskněte Enter. ");
+    Console.WriteLine("V jiném případě se bude program opakovat.");
+    Console.WriteLine();
+    Console.WriteLine("Chcete program ukončit?");
+    // Pokud čtení vrátí null, uložíme prázdný řetězec, aby příští volání ToLower bylo bezpečné.
+    again = Console.ReadLine() ?? "";
+}
