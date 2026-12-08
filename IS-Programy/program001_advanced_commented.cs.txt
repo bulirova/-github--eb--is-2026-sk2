@@ -1,0 +1,134 @@
+// Z jmenného prostoru System používáme například Console a StringComparison.
+// Díky using můžeme psát Console.WriteLine místo System.Console.WriteLine.
+// Příkazy níže jsou na nejvyšší úrovni souboru. C# z nich vytvoří vstupní bod programu.
+using System;
+
+// Vnější smyčka obsahuje jeden celý průchod od zadávání hodnot po výpis řady.
+// Podmínka true je vždy splněná. O ukončení rozhodují příkazy return uvnitř.
+while (true)
+{
+    // Nadpis oddělí nový průchod od předchozího. WriteLine po výpisu odřádkuje.
+    Console.WriteLine("=== VÝPIS ČÍSELNÉ ŘADY ===");
+
+    // Každé volání ReadInteger dostane vlastní text otázky. Výsledkem je int nebo null.
+    // Vzor „int first“ při úspěchu uloží získané číslo do proměnné first.
+    // „is not int first“ je tedy pravda při konci vstupu, kdy funkce vrátí null.
+    // Operátor || znamená „nebo“. Pokud první čtení skončí hodnotou null,
+    // druhé čtení se přeskočí. Za tímto blokem jsou first i last načtená čísla.
+    if (ReadInteger("Zadejte první číslo řady: ") is not int first ||
+        ReadInteger("Zadejte poslední číslo řady: ") is not int last)
+    {
+        return;
+    }
+
+    // Sem uložíme až krok, který prošel všemi kontrolami. Proměnnou potřebujeme
+    // i po skončení vnitřní smyčky, proto ji deklarujeme před ní.
+    int step;
+    // Při chybném kroku vybíráme nový krok. Hodnoty first a last už máme.
+    while (true)
+    {
+        // ReadInteger ověří, že vstup je celé číslo v rozsahu int. enteredStep je
+        // zatím návrh kroku. Jestliže už není co číst, return ukončí celý program.
+        if (ReadInteger("Zadejte krok řady: ") is not int enteredStep)
+        {
+            return;
+        }
+
+        // Nulový krok by neměnil aktuální člen, takže by výpis nemohl překročit mez.
+        if (enteredStep == 0)
+        {
+            Console.WriteLine("Krok musí být nenulový.");
+        }
+        // Operátor && vyžaduje, aby platily obě podmínky uvnitř závorky.
+        // Záporný krok je chybný při stoupání, kladný při klesání. Operátor ||
+        // spojuje obě chybné kombinace. Při first == last obě odpadají a každý
+        // nenulový krok dá stejný výsledek, jeden člen.
+        else if ((first < last && enteredStep < 0) || (first > last && enteredStep > 0))
+        {
+            // Výraz „podmínka ? hodnota při pravdě : hodnota při nepravdě“ vybere
+            // konkrétní chybovou zprávu podle toho, jakým směrem má řada pokračovat.
+            Console.WriteLine(first < last
+                ? "Pro vzestupnou řadu zadejte kladný krok."
+                : "Pro sestupnou řadu zadejte záporný krok.");
+        }
+        else
+        {
+            // Uložíme ověřený krok a příkazem break opustíme jen vnitřní smyčku.
+            // Program potom pokračuje výpisem řady.
+            step = enteredStep;
+            break;
+        }
+    }
+
+    Console.WriteLine("Výpis číselné řady:");
+    // Další člen může překročit rozsah int ještě před kontrolou meze.
+    // Smyčka for má tři části oddělené středníkem.
+    // 1. current začíná hodnotou first. Typ long pojme i další člen vypočtený za hranicí int.
+    // 2. Před každým výpisem se porovná current s mezí last. U kladného kroku hlídáme
+    //    horní mez pomocí <=, u záporného dolní mez pomocí >=. Rovnost dovoluje
+    //    mez vypsat, pokud na ni řada dosáhne přesně.
+    // 3. Po výpisu se provede current += step. To znamená current = current + step.
+    //    Se záporným krokem tedy hodnota klesá. Pak znovu proběhne kontrola meze.
+    for (long current = first; step > 0 ? current <= last : current >= last; current += step)
+    {
+        // Každý člen vypíšeme na vlastní řádek. Pro 10, 1, -2 dostaneme 10, 8, 6, 4, 2.
+        // Další člen by byl 0, takže kontrolou current >= last neprojde.
+        Console.WriteLine(current);
+    }
+
+    // Write nechá kurzor na stejném řádku, takže uživatel píše hned za otázku.
+    Console.Write("Chcete program ukončit? Zadejte a pro ano: ");
+    // ReadLine vrátí text bez znaku odřádkování. Samotný Enter dává prázdný
+    // řetězec, konec vstupu dává null. Zápis string? s možností null počítá.
+    string? answer = Console.ReadLine();
+    // Pokud je answer null, || přeskočí pravou stranu, takže se Trim na null
+    // nikdy nezavolá. Jinak Trim odstraní okolní bílé znaky a string.Equals
+    // porovná celou odpověď s „a“. OrdinalIgnoreCase ignoruje velikost písmen.
+    // „A“ i „ a “ program ukončí. Jiná odpověď spustí další průchod vnější smyčky.
+    if (answer is null || string.Equals(answer.Trim(), "a", StringComparison.OrdinalIgnoreCase))
+    {
+        return;
+    }
+}
+
+// ReadInteger je funkce definovaná v tomto souboru. Používáme ji pro první
+// číslo, poslední číslo i krok, aby všechny otázky používaly stejnou kontrolu.
+// - static říká, že funkce může používat své parametry a vlastní proměnné,
+//   ale nemůže zachytit místní proměnné z okolního kódu, třeba first nebo last.
+//   Console volat může, protože jeho zde použité metody jsou statické.
+// - int? je návratový typ. Otazník dovoluje vrátit celé číslo typu int nebo
+//   null. Nula je také platné celé číslo, takže konec vstupu značíme hodnotou null.
+// - ReadInteger je jméno, které používáme při volání funkce.
+// - string prompt je jeden parametr. string určuje, že očekáváme text
+//   a prompt je jméno, pod kterým je text dostupný uvnitř funkce.
+//   Například při ReadInteger("Zadejte krok řady: ") dostane prompt text
+//   z uvozovek. Parametr umožní volajícímu změnit otázku při každém volání.
+static int? ReadInteger(string prompt)
+{
+    // Vypíšeme otázku před prvním čtením. Po chybě poslouží jako další výzva
+    // chybová zpráva uvnitř smyčky.
+    Console.Write(prompt);
+    // Při každé kontrole podmínky přečteme jeden nový řádek. Vzor „is string input“
+    // uspěje u každého řetězce včetně prázdného a uloží ho do input. Při null
+    // vzor neuspěje a smyčka skončí, protože už není co přečíst.
+    while (Console.ReadLine() is string input)
+    {
+        // TryParse se pokusí převést text na celé číslo v rozsahu int. Vrací bool,
+        // tedy true při úspěchu nebo false při chybě. out int value současně
+        // vytvoří proměnnou value a předá ji metodě pro zápis výsledku.
+        if (int.TryParse(input, out int value))
+        {
+            // Při úspěchu vrátíme načtené číslo volajícímu. Toto return ukončí jen
+            // funkci ReadInteger a pokračuje se v místě, odkud byla zavolaná.
+            return value;
+        }
+
+        // Při chybě nabídneme nový pokus. Sem se dostane například prázdný řádek,
+        // text „ahoj“ nebo číslo 2147483648, které je nad rozsahem int.
+        Console.Write("Neplatný vstup. Zadejte celé číslo v rozsahu int: ");
+    }
+
+    // Sem dojdeme při konci vstupu. Volající použije null k ukončení
+    // programu, aby se další výzva při vyčerpaném vstupu neopakovala.
+    return null;
+}
