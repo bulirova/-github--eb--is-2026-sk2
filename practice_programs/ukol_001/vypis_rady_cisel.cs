@@ -1,7 +1,19 @@
 Console.Clear();
+Console.WriteLine();
+
 string again = "";
 /* rozhoduje o opakování programu
 je to "a" aby se to dostalo při prvním spuštění do smyčky*/
+
+int is_int ()
+{
+    int x;
+    while(!int.TryParse(Console.ReadLine(),out x))
+    {
+        Console.Write("Chybný vstup. Zadejte znovu celé číslo: ");
+    }
+    return x;
+}
 
 while(again.ToLower() != "a")
 {
@@ -9,37 +21,34 @@ while(again.ToLower() != "a")
     Console.WriteLine("********** VYPIŠ ŘADY **********");
     Console.WriteLine("********************************");
 
+    Console.WriteLine();
+
     Console.Write("Zadejte první číslo řady (int): ");
     int first;
 
     Console.WriteLine();
 
-    while(!int.TryParse(Console.ReadLine(), out first))
-    {
-        Console.Write("Chybný vstup. Zadejte znovu celé číslo (int): ");
-    }
-
+    first = is_int();
 
     Console.Write("Zadejte poslední číslo řady (int): ");
     int last;
 
     Console.WriteLine();
 
-    while(!int.TryParse(Console.ReadLine(), out last))
-    {
-        Console.Write("Chybný vstup. Zadejte znovu celé číslo (int): ");
-    }
-
+    last = is_int();
 
     Console.Write("Zadejte diferenci (kladné celé číslo): ");
     int step;
 
     Console.WriteLine();
 
-    while(!int.TryParse(Console.ReadLine(), out step) || step <= 0)
+    step = is_int();
+    while (step <= 0 )
     {
-        Console.Write("Chybný stup. Zadejte znovu celé kladné číslo: ");
+        Console.Write("Chybný vstup. Diferenciace musí být kladné celé číslo. Prosím, zadejte znovu: ");
+        step = is_int();
     }
+
 
     Console.WriteLine();
     Console.WriteLine("===============================================");
@@ -55,6 +64,8 @@ while(again.ToLower() != "a")
 
     if(first<=last)
     {
+        Console.WriteLine("Zvolili jste vzestupnou číselnou řadu.");
+
         int current = first;
         while(current <= last)
         {
@@ -64,9 +75,13 @@ while(again.ToLower() != "a")
     }
     else
     {
-        Console.WriteLine("Řadu nelze vypsat.");
-        Console.WriteLine("První číslo je větší, než poslední.");
-        Console.WriteLine("Tento program umí vypsat pouze vzestupnou řadu.");
+        Console.WriteLine("Zvolili jste sestupnou číselnou řadu.");
+        int current = first;
+        while(current >= last)
+        {
+            Console.WriteLine(current);
+            current -= step;
+        }
     }
 
     Console.WriteLine();
